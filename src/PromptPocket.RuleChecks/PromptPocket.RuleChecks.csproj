@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PromptPocket.Core\PromptPocket.Core.csproj" />
+    <ProjectReference Include="..\PromptPocket.Storage\PromptPocket.Storage.csproj" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.15" />
+  </ItemGroup>
+</Project>

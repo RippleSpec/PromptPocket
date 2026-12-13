@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\PromptPocket.Core\PromptPocket.Core.csproj" />
+    <ProjectReference Include="..\PromptPocket.Storage\PromptPocket.Storage.csproj" />
+    <EmbeddedResource Include="..\..\samples\prompt-import-template.json"
+                      LogicalName="PromptPocket.PromptImportTemplate.json" />
+    <EmbeddedResource Include="..\..\assets\PromptPocket.ico"
+                      LogicalName="PromptPocket.AppIcon.ico" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>..\..\assets\PromptPocket.ico</ApplicationIcon>
+  </PropertyGroup>
+
+</Project>

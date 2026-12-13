@@ -1,0 +1,12 @@
+PromptPocket V0.1 安装说明
+
+此安装包不包含任何人的提示词、数据库或设置。
+
+运行需要 .NET 10 Windows Desktop Runtime。若此电脑尚未安装，请先从微软官方网站下载并安装 Windows x64 版：
+https://dotnet.microsoft.com/download/dotnet/10.0
+
+提示词和设置会保存在当前 Windows 用户的 %LOCALAPPDATA%\PromptPocket。卸载程序只删除程序文件和快捷方式，不会自动删除你的提示词。需要迁移时，请先在旧电脑的 PP 设置页导出，再在新电脑导入。
+
+剪贴板监听默认关闭；只有手动开启后才在本机检查新复制的文本。识别出的候选内容不会自动入库，须由你确认保存。
+
+PP 目前是试用版，安装包尚未做代码签名。

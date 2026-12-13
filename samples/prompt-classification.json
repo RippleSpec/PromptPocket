@@ -1,0 +1,186 @@
+[
+  {
+    "name": "中文角色与格式",
+    "expectedCandidate": true,
+    "text": "你是一名产品经理。请根据以下用户反馈，总结三个主要问题，并用 Markdown 表格列出优先级。"
+  },
+  {
+    "name": "翻译与限制",
+    "expectedCandidate": true,
+    "text": "请将下面这段中文翻译成自然的英文，保留原文的语气，不要添加解释。输出格式：只给译文。"
+  },
+  {
+    "name": "分段任务",
+    "expectedCandidate": true,
+    "text": "背景：我正在准备一场产品评审。\n任务：分析以下三种方案的优缺点。\n输出格式：用表格列出成本、风险和推荐顺序。\n要求：不要猜测缺失数据。"
+  },
+  {
+    "name": "英文角色任务",
+    "expectedCandidate": true,
+    "text": "Act as a careful writing coach. Analyze this draft and list three concrete improvements in a table. Do not rewrite the entire article."
+  },
+  {
+    "name": "邮件撰写",
+    "expectedCandidate": true,
+    "text": "帮我写一封礼貌的邮件，向客户解释交期推迟，并给出新的预计日期。"
+  },
+  {
+    "name": "访谈整理",
+    "expectedCandidate": true,
+    "text": "请根据以下用户访谈，提取反复出现的问题，按负责人和截止日期输出表格，缺失信息标记为待确认。"
+  },
+  {
+    "name": "角色提示词",
+    "expectedCandidate": true,
+    "text": "你是一位耐心的学习助手。解释这个概念时先给直观例子，再分步骤回答，避免使用过多术语。"
+  },
+  {
+    "name": "产品方案",
+    "expectedCandidate": true,
+    "text": "请设计一个适合初学者的七天练习计划，按每天的目标、步骤和检查方式输出，不要安排付费工具。"
+  },
+  {
+    "name": "宽松模式短祈使句",
+    "expectedCandidate": true,
+    "mode": "Broad",
+    "text": "总结这段话"
+  },
+  {
+    "name": "宽松模式短请求",
+    "expectedCandidate": true,
+    "mode": "Broad",
+    "text": "请翻译成英文"
+  },
+  {
+    "name": "严格角色模式",
+    "expectedCandidate": true,
+    "mode": "RoleOnly",
+    "text": "你是一个谨慎的翻译助手，请翻译下面的段落，并只输出译文，不要补充解释。"
+  },
+  {
+    "name": "自定义低门槛",
+    "expectedCandidate": true,
+    "minimumScore": 4,
+    "text": "请根据材料总结主要观点，并说明需要补充的信息。"
+  },
+  {
+    "name": "普通日记",
+    "expectedCandidate": false,
+    "text": "今天下午下雨了，我在家里整理书架，顺便把上周买的几本书放进抽屉。"
+  },
+  {
+    "name": "新闻描述",
+    "expectedCandidate": false,
+    "text": "这篇报道分析了当地公交线路的变化，并列出了新的运营时间和站点。"
+  },
+  {
+    "name": "单独网址",
+    "expectedCandidate": false,
+    "text": "https://example.org/articles/clipboard-guide"
+  },
+  {
+    "name": "单独邮箱",
+    "expectedCandidate": false,
+    "text": "example.person@example.org"
+  },
+  {
+    "name": "凭据形式文本",
+    "expectedCandidate": false,
+    "text": "验证码：1234567890123456"
+  },
+  {
+    "name": "夹带凭据的文字",
+    "expectedCandidate": false,
+    "text": "请分析下面这段配置为什么无法连接，并输出修复步骤。\napi_key: demo-only-key-12345"
+  },
+  {
+    "name": "代码片段",
+    "expectedCandidate": false,
+    "text": "public class ExampleService { public string Name { get; set; } = \"demo\"; }"
+  },
+  {
+    "name": "异常日志",
+    "expectedCandidate": false,
+    "text": "Exception: failed to open the local file because the path was missing"
+  },
+  {
+    "name": "普通礼貌消息",
+    "expectedCandidate": false,
+    "text": "请查收本周报表，明天下午我们一起讨论项目的进展和后续安排。"
+  },
+  {
+    "name": "会议记录",
+    "expectedCandidate": false,
+    "text": "背景：今天团队讨论了产品设计。输出的会议报告将在周五发给所有成员。"
+  },
+  {
+    "name": "引用提示词的报道",
+    "expectedCandidate": false,
+    "text": "有人在文章中举例说：你是一位助手，请总结资料并输出表格。这里是在讨论写作方式，并非向助手发出任务。"
+  },
+  {
+    "name": "默认模式排除短句",
+    "expectedCandidate": false,
+    "text": "总结这段话"
+  },
+  {
+    "name": "严格模式排除普通请求",
+    "expectedCandidate": false,
+    "mode": "RoleOnly",
+    "text": "请根据这份材料总结主要观点，并用表格列出相关证据。"
+  },
+  {
+    "name": "自定义高门槛",
+    "expectedCandidate": false,
+    "minimumScore": 11,
+    "text": "请根据这份材料总结主要观点，并用表格列出相关证据。"
+  },
+  {
+    "name": "已有中文正文去重",
+    "expectedCandidate": false,
+    "expectedDuplicate": true,
+    "text": "请根据以下材料  总结主要观点，并用表格列出证据。",
+    "existingBodies": [
+      "请根据以下材料\n总结主要观点，并用表格列出证据。"
+    ]
+  },
+  {
+    "name": "已有英文正文去重",
+    "expectedCandidate": false,
+    "expectedDuplicate": true,
+    "text": "Act as a coach.  Write three tips in a table.",
+    "existingBodies": [
+      "act as a coach.\nwrite three tips in a table."
+    ]
+  },
+  {
+    "name": "宽松模式识别会话式检查请求",
+    "expectedCandidate": true,
+    "mode": "Broad",
+    "text": "这段代码我刚改完，你看一下我做得对不对？"
+  },
+  {
+    "name": "均衡模式排除会话式检查请求",
+    "expectedCandidate": false,
+    "mode": "Balanced",
+    "text": "这段代码我刚改完，你看一下我做得对不对？"
+  },
+  {
+    "name": "均衡模式识别带提示词标记的多行角色文本",
+    "expectedCandidate": true,
+    "mode": "Balanced",
+    "text": "提示词：\n你现在是一位社区活动策划助手。请根据我提供的场地和人数，设计一个适合周末的读书会流程。\n背景：参加者大多第一次见面，需要安排简短的自我介绍和分组讨论。\n输出格式：用表格列出每个环节的名称、用时、负责人和所需材料。\n要求：不要假定场地有投影设备，遇到未提供的信息请标为待确认。最后补充一个活动超时的备选安排。"
+  },
+  {
+    "name": "职场写作在仅角色模式下命中",
+    "expectedCandidate": true,
+    "mode": "RoleOnly",
+    "text": "提示词：\n你现在是一位经验丰富的职场写作助手，请根据我的工作需求撰写一份结构清晰的通知。"
+  },
+  {
+    "name": "宽松模式排除引用的对话",
+    "expectedCandidate": false,
+    "mode": "Broad",
+    "text": "文章里引用了读者的话：你看一下我做得对不对，和你的方法有什么区别？作者随后介绍了学习反馈的处理方式。"
+  }
+]

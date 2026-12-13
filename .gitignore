@@ -1,0 +1,22 @@
+# Build output and package caches
+**/bin/
+**/obj/
+dist/
+.dotnet-home/
+.nuget/
+.appdata/
+.vs/
+*.user
+*.suo
+*.pdb
+
+# Local data and settings
+data/
+data-path.txt
+settings.json
+recognition-settings.json
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
