@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Threading;
 using Clipboard = System.Windows.Clipboard;
 
 namespace PromptPocket.Services;
@@ -19,6 +20,7 @@ public sealed class ClipboardMonitorService : IDisposable
     private readonly HashSet<string> _seen = [];
     private readonly Queue<string> _seenOrder = new();
     private readonly List<(string Fingerprint, long ExpiresAt)> _recentOwnTexts = [];
+    private DispatcherOperation? _pendingRead;
     private uint _lastHandledSequence;
     private bool _disposed;
 
@@ -104,9 +106,10 @@ public sealed class ClipboardMonitorService : IDisposable
 
     private IntPtr WindowProcedure(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (message == WmClipboardUpdate && IsEnabled)
+        if (message == WmClipboardUpdate && IsEnabled && !_disposed && _pendingRead is null)
         {
-            _source.Dispatcher.BeginInvoke(new Action(ReadClipboardText));
+            // Clipboard access can wait on another application. Let user input run before a queued read.
+            _pendingRead = _source.Dispatcher.InvokeAsync(ReadClipboardText, DispatcherPriority.Background);
         }
 
         return IntPtr.Zero;
@@ -114,6 +117,7 @@ public sealed class ClipboardMonitorService : IDisposable
 
     private void ReadClipboardText()
     {
+        _pendingRead = null;
         if (!IsEnabled || _disposed)
         {
             return;
@@ -198,6 +202,8 @@ public sealed class ClipboardMonitorService : IDisposable
         }
 
         _disposed = true;
+        _pendingRead?.Abort();
+        _pendingRead = null;
         RemoveClipboardFormatListener(_source.Handle);
         _source.RemoveHook(WindowProcedure);
         _seen.Clear();

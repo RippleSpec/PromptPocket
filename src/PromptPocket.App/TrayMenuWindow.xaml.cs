@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
@@ -9,6 +10,7 @@ public partial class TrayMenuWindow : Window
 {
     private readonly App _app;
     private readonly System.Drawing.Point _cursorPosition;
+    private bool _isClosing;
 
     public TrayMenuWindow(App app, System.Drawing.Point cursorPosition)
     {
@@ -25,7 +27,27 @@ public partial class TrayMenuWindow : Window
         }
 
         SourceInitialized += (_, _) => PositionNearCursor();
-        Deactivated += (_, _) => Close();
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        _isClosing = true;
+        base.OnClosing(e);
+        if (e.Cancel)
+        {
+            _isClosing = false;
+        }
+    }
+
+    protected override void OnDeactivated(EventArgs e)
+    {
+        base.OnDeactivated(e);
+
+        // Destroying the active menu can itself deliver a deactivation message.
+        if (!_isClosing)
+        {
+            Close();
+        }
     }
 
     private void PositionNearCursor()

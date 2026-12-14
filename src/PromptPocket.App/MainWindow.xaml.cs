@@ -201,6 +201,8 @@ public partial class MainWindow : Window
         TitleBox.Text = prompt?.Title ?? string.Empty;
         TagsBox.Text = prompt?.Tags ?? string.Empty;
         BodyBox.Text = prompt?.Body ?? string.Empty;
+        UsageCountText.Text = prompt is null ? string.Empty : $"已使用 {prompt.UseCount:N0} 次";
+        UsageCountText.Visibility = prompt is null ? Visibility.Collapsed : Visibility.Visible;
         UpdateFavoriteButton();
     }
 
@@ -455,17 +457,17 @@ public partial class MainWindow : Window
 
     private async void CopyButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_library is null || _currentPrompt is null || _currentPrompt.IsDeleted)
+        if (_library is null || _currentPrompt is not { IsDeleted: false } prompt)
         {
             return;
         }
 
         try
         {
-            ((App)Application.Current).WriteOwnClipboardText(_currentPrompt.Body);
-            await _library.MarkUsedAsync(_currentPrompt.Id);
-            await LoadPromptsAsync(_currentPrompt.Id);
-            StatusText.Text = $"已复制正文 · 使用 {_currentPrompt.UseCount} 次";
+            ((App)Application.Current).WriteOwnClipboardText(prompt.Body);
+            await _library.MarkUsedAsync(prompt.Id);
+            await LoadPromptsAsync(prompt.Id);
+            StatusText.Text = "已复制正文。";
         }
         catch (Exception exception)
         {

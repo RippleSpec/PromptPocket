@@ -127,14 +127,7 @@ public partial class App : System.Windows.Application
 
     protected override void OnExit(System.Windows.ExitEventArgs e)
     {
-        _trayMenuWindow?.Close();
-        _trayMenuWindow = null;
-        ClipboardMonitor?.Dispose();
-        ClipboardMonitor = null;
-        _hotkeyService?.Dispose();
-        _hotkeyService = null;
-        _trayIcon?.Dispose();
-        _trayIcon = null;
+        ReleaseBackgroundResources();
         _appIcon?.Dispose();
         _appIcon = null;
         if (_singleInstanceMutex is not null)
@@ -181,8 +174,19 @@ public partial class App : System.Windows.Application
         }
 
         IsExiting = true;
-        ManagerWindow?.Close();
+        // Unregister while the manager HWND still exists. WPF closes the windows during Shutdown.
+        ReleaseBackgroundResources();
         Shutdown();
+    }
+
+    private void ReleaseBackgroundResources()
+    {
+        ClipboardMonitor?.Dispose();
+        ClipboardMonitor = null;
+        _hotkeyService?.Dispose();
+        _hotkeyService = null;
+        _trayIcon?.Dispose();
+        _trayIcon = null;
     }
 
     public void ShowTrayNotification(string title, string message)
@@ -198,7 +202,10 @@ public partial class App : System.Windows.Application
             return;
         }
 
-        ManagerWindow?.ShowQuickPopup(captureTarget);
+        if (!IsExiting)
+        {
+            ManagerWindow?.ShowQuickPopup(captureTarget);
+        }
     }
 
     public void WriteOwnClipboardText(string text)
@@ -263,6 +270,11 @@ public partial class App : System.Windows.Application
 
     private void ShowTrayMenu()
     {
+        if (IsExiting)
+        {
+            return;
+        }
+
         if (_trayMenuWindow is { IsVisible: true })
         {
             _trayMenuWindow.Activate();
@@ -291,7 +303,7 @@ public partial class App : System.Windows.Application
             return;
         }
 
-        if (ManagerWindow is null)
+        if (IsExiting || ManagerWindow is null)
         {
             return;
         }

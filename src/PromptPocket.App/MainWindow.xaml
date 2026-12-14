@@ -239,9 +239,13 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="标题" FontSize="11" Foreground="{DynamicResource Brush959CA7}" VerticalAlignment="Center" />
-                            <Button x:Name="FavoriteButton" Grid.Column="1" Content="☆ 收藏" Style="{StaticResource QuietButton}"
+                            <TextBlock x:Name="UsageCountText" Grid.Column="1" Margin="0,0,12,0" VerticalAlignment="Center"
+                                       FontSize="12" Foreground="{DynamicResource Brush627084}" Visibility="Collapsed"
+                                       ToolTip="通过 PP 复制正文或从快捷窗调用，每次计 1 次。" />
+                            <Button x:Name="FavoriteButton" Grid.Column="2" Content="☆ 收藏" Style="{StaticResource QuietButton}"
                                     Padding="9,5" Click="FavoriteButton_Click" />
                         </Grid>
                         <TextBox x:Name="TitleBox" Grid.Row="1" Margin="0,6,0,14" FontSize="20" FontWeight="SemiBold" IsReadOnly="True" TextChanged="TitleBox_TextChanged" />
