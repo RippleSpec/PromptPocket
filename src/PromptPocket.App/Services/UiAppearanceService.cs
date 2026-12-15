@@ -34,6 +34,8 @@ public static class UiAppearanceService
             ? Color.FromRgb(112, 130, 154) : Color.FromRgb(230, 234, 240));
         resources["SelectedTabBrush"] = new SolidColorBrush(dark
             ? Color.FromRgb(67, 86, 110) : Color.FromRgb(233, 237, 242));
+        resources["UpdateBadgeBrush"] = new SolidColorBrush(dark
+            ? Color.FromRgb(113, 177, 255) : Color.FromRgb(40, 103, 212));
         resources[SystemColors.WindowBrushKey] = resources["BrushFFFFFF"];
         resources[SystemColors.ControlBrushKey] = resources["BrushFAFBFC"];
         resources[SystemColors.WindowTextBrushKey] = resources["Brush303642"];

@@ -1,9 +1,10 @@
 param(
-    [string]$Version = '0.1'
+    [string]$Version = ''
 )
 
 $ErrorActionPreference = 'Stop'
 $workspace = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$Version = & (Join-Path $PSScriptRoot 'get-release-version.ps1') -Version $Version
 $dist = Join-Path $workspace 'dist'
 $publish = Join-Path $dist "PromptPocket-v$Version-share"
 $archive = Join-Path $dist "PromptPocket-v$Version-Windows-portable.zip"
@@ -30,17 +31,18 @@ dotnet restore $project -p:NuGetAudit=false -m:1 --verbosity minimal
 if ($LASTEXITCODE -ne 0) { throw '还原发布依赖失败。' }
 dotnet publish $project -c Release --self-contained false --no-restore `
     -m:1 -p:UseSharedCompilation=false -p:DebugType=none -p:DebugSymbols=false `
-    "-p:PathMap=$workspace=/_/PromptPocket" `
+    "-p:PathMap=$workspace=/_/PromptPocket" "-p:Version=$Version" `
     -o $publish --verbosity minimal
 if ($LASTEXITCODE -ne 0) { throw '发布 PP 失败。' }
 
 # Never include a machine-specific data pointer or private database in a public build.
-Get-ChildItem -LiteralPath $publish -File | Where-Object {
-    $_.Name -eq 'data-path.txt' -or $_.Extension -in @('.db', '.pdb') -or
-    $_.Name -in @('settings.json', 'recognition-settings.json')
+$localFilePattern = '(?i)^(data-path\.txt|settings\.json|recognition-settings\.json|diagnostics\.json(?:\.tmp)?)$|\.db(?:-wal|-shm)?$|\.pdb$'
+Get-ChildItem -LiteralPath $publish -File -Recurse | Where-Object {
+    $_.Name -match $localFilePattern
 } | Remove-Item -Force
 
 $leakedPaths = @(rg -a -l -F $workspace $publish 2>$null)
+if ($LASTEXITCODE -notin @(0, 1)) { throw '无法检查分享包内的工作区路径。' }
 if ($leakedPaths.Count -gt 0) {
     throw "分享包仍包含本机工作区路径：$($leakedPaths -join ', ')"
 }
@@ -55,7 +57,7 @@ PromptPocket V$Version Windows 便携版
 剪贴板监听默认关闭；开启后只在本机判断，候选内容不会自动保存。
 如需迁移自己的数据，请先从托盘退出 PP，再通过设置中的“数据 → 导出提示词”在旧电脑导出，在新电脑导入。
 
-此版本尚处于试用阶段；安装器、签名和自动更新另行提供。
+可以在“设置 → 关于与诊断”手动检查更新。
 "@
 [System.IO.File]::WriteAllText((Join-Path $publish '使用说明.txt'), $guide,
     [System.Text.UTF8Encoding]::new($true))
@@ -68,7 +70,7 @@ $zip = [System.IO.Compression.ZipFile]::OpenRead($archive)
 try {
     $names = @($zip.Entries | ForEach-Object FullName)
     if ('PromptPocket.exe' -notin $names -or
-        @($names | Where-Object { $_ -match '(^|/)(data-path\.txt|settings\.json|recognition-settings\.json|prompts\.db)$|\.pdb$' }).Count -gt 0) {
+        @($names | Where-Object { (Split-Path -Leaf $_) -match $localFilePattern }).Count -gt 0) {
         throw '分享包文件检查失败：缺少程序或包含本机数据。'
     }
 } finally {

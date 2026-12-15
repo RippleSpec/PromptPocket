@@ -1,7 +1,9 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.ComponentModel;
+using System.Diagnostics;
 using PromptPocket.Core.Services;
 using PromptPocket.Services;
 
@@ -11,6 +13,7 @@ public partial class RecognitionSettingsWindow : Window
 {
     private readonly PromptCandidateClassifier _classifier = new();
     private readonly AppSettings _initial;
+    private readonly App _app;
     private readonly Func<Window, Task<string>> _import;
     private readonly Func<Window, Task<string>> _export;
     private bool _ready;
@@ -22,8 +25,10 @@ public partial class RecognitionSettingsWindow : Window
     {
         InitializeComponent();
         _initial = current;
+        _app = (App)System.Windows.Application.Current;
         _import = import;
         _export = export;
+        VersionText.Text = $"版本 {AppDiagnostics.Version}";
         ModeBox.SelectedIndex = current.Recognition.Mode switch
         {
             PromptRecognitionMode.Broad => 0,
@@ -44,10 +49,13 @@ public partial class RecognitionSettingsWindow : Window
         SoundCheck.IsChecked = current.ReminderSound;
         try
         {
-            StartupCheck.IsChecked = StartupRegistrationService.IsEnabledForCurrentExecutable();
-            if (StartupCheck.IsChecked != true && StartupRegistrationService.GetRegisteredCommand() is not null)
+            var command = StartupRegistrationService.GetRegisteredCommand();
+            var registeredExe = StartupRegistrationService.ReadRegisteredExecutable(command);
+            StartupCheck.IsChecked = registeredExe is not null;
+            if (registeredExe is not null && !string.Equals(registeredExe, Environment.ProcessPath, StringComparison.OrdinalIgnoreCase))
             {
-                StartupHint.Text = "检测到指向其他位置的 PP 启动项。勾选并保存可改为当前程序。";
+                StartupHint.Text = "开机自启已开启，当前指向另一份 PP。";
+                UseCurrentStartupButton.Visibility = Visibility.Visible;
             }
         }
         catch (Exception exception)
@@ -62,9 +70,15 @@ public partial class RecognitionSettingsWindow : Window
 
         _ready = true;
         SelectTab(0);
-        RecentDecisionText.Text = ((App)System.Windows.Application.Current).LastClipboardDecision;
-        ((App)System.Windows.Application.Current).ClipboardDecisionChanged += OnClipboardDecisionChanged;
-        Closed += (_, _) => ((App)System.Windows.Application.Current).ClipboardDecisionChanged -= OnClipboardDecisionChanged;
+        RecentDecisionText.Text = _app.LastClipboardDecision;
+        _app.ClipboardDecisionChanged += OnClipboardDecisionChanged;
+        _app.ReleaseUpdates.Changed += RenderUpdateStatus;
+        Closed += (_, _) =>
+        {
+            _app.ClipboardDecisionChanged -= OnClipboardDecisionChanged;
+            _app.ReleaseUpdates.Changed -= RenderUpdateStatus;
+        };
+        RenderUpdateStatus();
         UpdatePreview();
         UpdateFontLabels();
     }
@@ -75,12 +89,103 @@ public partial class RecognitionSettingsWindow : Window
     private void GeneralTab_Click(object sender, RoutedEventArgs e) => SelectTab(1);
     private void DataTab_Click(object sender, RoutedEventArgs e) => SelectTab(2);
 
+    private void AboutTab_Click(object sender, RoutedEventArgs e)
+    {
+        DiagnosticsBox.Text = _app.Diagnostics.GetSummary();
+        DiagnosticsStatusText.Text = string.Empty;
+        SelectTab(3);
+    }
+
+    private void CopyDiagnostics_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            _app.WriteOwnClipboardText(DiagnosticsBox.Text);
+            DiagnosticsStatusText.Text = "已复制。";
+        }
+        catch (Exception exception)
+        {
+            _app.Diagnostics.Record("复制诊断摘要", exception);
+            DiagnosticsStatusText.Text = "复制失败，请重试。";
+        }
+    }
+
+    private async void CheckUpdate_Click(object sender, RoutedEventArgs e) =>
+        await _app.ReleaseUpdates.CheckAsync(userRequested: true);
+
+    private void RenderUpdateStatus()
+    {
+        var updates = _app.ReleaseUpdates;
+        var result = updates.LatestResult;
+        var hasUpdate = result?.Status == ReleaseUpdateStatus.Available;
+        UpdateBadge.Visibility = hasUpdate ? Visibility.Visible : Visibility.Collapsed;
+        var updateHint = hasUpdate ? $"发现新版 {result!.Version}" : string.Empty;
+        AboutTabButton.ToolTip = hasUpdate ? updateHint : null;
+        AutomationProperties.SetHelpText(AboutTabButton, updateHint);
+        OpenReleaseButton.Visibility = hasUpdate ? Visibility.Visible : Visibility.Collapsed;
+        CheckUpdateButton.IsEnabled = !updates.IsChecking;
+        UpdateStatusText.Text = updates.IsChecking ? "正在检查更新…" : result?.Status switch
+        {
+            ReleaseUpdateStatus.Available => updates.FailureMessage is { } refreshFailure
+                ? $"{refreshFailure} 上次确认的新版是 {result.Version}。"
+                : $"发现新版 {result.Version}，可前往 GitHub 查看说明并下载。",
+            _ when updates.FailureMessage is { } failure => failure,
+            ReleaseUpdateStatus.UpToDate => "目前没有比当前版本更新的正式版。",
+            ReleaseUpdateStatus.MissingInstaller => $"发现版本 {result.Version}，但发布页还没有 Windows 安装包。",
+            ReleaseUpdateStatus.NoStableRelease => "GitHub 暂无可检查的正式版本。",
+            _ => string.Empty
+        };
+    }
+
+    private void OpenRelease_Click(object sender, RoutedEventArgs e)
+    {
+        if (_app.ReleaseUpdates.LatestResult?.ReleasePage is { } page)
+        {
+            OpenInBrowser(page, "打开 GitHub 发布页", UpdateStatusText);
+        }
+    }
+
+    private void ReportIssue_Click(object sender, RoutedEventArgs e) =>
+        OpenInBrowser(CreateFeedbackPage(), "打开 GitHub 反馈页", DiagnosticsStatusText);
+
+    private static Uri CreateFeedbackPage()
+    {
+        var body = $"""
+            PP 版本：{AppDiagnostics.Version}
+
+            ### 怎么触发？
+
+            ### 实际发生了什么？
+
+            ### 原本期望什么？
+
+            ### 诊断摘要（可选）
+            <!-- 这条反馈会公开。可手动粘贴诊断摘要，请先隐去提示词、账号和截图里的私人内容。 -->
+            """;
+        return new Uri("https://github.com/RippleSpec/PromptPocket/issues/new?title=" +
+                       Uri.EscapeDataString("[问题] ") + "&body=" + Uri.EscapeDataString(body));
+    }
+
+    private void OpenInBrowser(Uri page, string operation, TextBlock status)
+    {
+        try
+        {
+            using var browser = Process.Start(new ProcessStartInfo(page.AbsoluteUri) { UseShellExecute = true });
+        }
+        catch (Exception exception) when (exception is Win32Exception or InvalidOperationException)
+        {
+            _app.Diagnostics.Record(operation, exception);
+            status.Text = "无法打开浏览器，请稍后重试。";
+        }
+    }
+
     private void SelectTab(int tab)
     {
         RulesPanel.Visibility = tab == 0 ? Visibility.Visible : Visibility.Collapsed;
         GeneralPanel.Visibility = tab == 1 ? Visibility.Visible : Visibility.Collapsed;
         DataPanel.Visibility = tab == 2 ? Visibility.Visible : Visibility.Collapsed;
-        var buttons = new[] { RulesTabButton, GeneralTabButton, DataTabButton };
+        AboutPanel.Visibility = tab == 3 ? Visibility.Visible : Visibility.Collapsed;
+        var buttons = new[] { RulesTabButton, GeneralTabButton, DataTabButton, AboutTabButton };
         for (var index = 0; index < buttons.Length; index++)
         {
             buttons[index].Background = (System.Windows.Media.Brush)System.Windows.Application.Current.Resources[
@@ -131,6 +236,14 @@ public partial class RecognitionSettingsWindow : Window
     }
 
     private void StartupCheck_Click(object sender, RoutedEventArgs e) => _startupChanged = true;
+
+    private void UseCurrentStartup_Click(object sender, RoutedEventArgs e)
+    {
+        StartupCheck.IsChecked = true;
+        _startupChanged = true;
+        UseCurrentStartupButton.Visibility = Visibility.Collapsed;
+        StartupHint.Text = "保存设置后，将使用此版本开机自启。";
+    }
 
     private async void PickApp_Click(object sender, RoutedEventArgs e)
     {
@@ -191,9 +304,9 @@ public partial class RecognitionSettingsWindow : Window
             : string.Join("；", result.Reasons);
     }
 
-    private async void Import_Click(object sender, RoutedEventArgs e) => await RunTransferAsync(_import);
+    private async void Import_Click(object sender, RoutedEventArgs e) => await RunTransferAsync(_import, "导入提示词");
 
-    private async void Export_Click(object sender, RoutedEventArgs e) => await RunTransferAsync(_export);
+    private async void Export_Click(object sender, RoutedEventArgs e) => await RunTransferAsync(_export, "导出提示词");
 
     private void SaveTemplate_Click(object sender, RoutedEventArgs e)
     {
@@ -215,11 +328,12 @@ public partial class RecognitionSettingsWindow : Window
         }
         catch (Exception exception)
         {
+            _app.Diagnostics.Record("保存导入模板", exception);
             DataResultText.Text = $"保存模板失败：{exception.Message}";
         }
     }
 
-    private async Task RunTransferAsync(Func<Window, Task<string>> action)
+    private async Task RunTransferAsync(Func<Window, Task<string>> action, string operation)
     {
         _busy = true;
         ImportButton.IsEnabled = false;
@@ -236,6 +350,7 @@ public partial class RecognitionSettingsWindow : Window
         }
         catch (Exception exception)
         {
+            _app.Diagnostics.Record(operation, exception);
             DataResultText.Foreground = (System.Windows.Media.Brush)
                 System.Windows.Application.Current.Resources["BrushB65C62"];
             DataResultText.Text = exception.Message;
@@ -281,7 +396,7 @@ public partial class RecognitionSettingsWindow : Window
             }
             try
             {
-                ((App)System.Windows.Application.Current).SaveSettings(CurrentSettings);
+                _app.SaveSettings(CurrentSettings);
             }
             catch
             {
@@ -295,6 +410,7 @@ public partial class RecognitionSettingsWindow : Window
         }
         catch (Exception exception)
         {
+            _app.Diagnostics.Record("保存设置", exception);
             ErrorText.Text = $"保存失败：{exception.Message}";
         }
     }

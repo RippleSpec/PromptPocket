@@ -88,6 +88,7 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
+            ((App)Application.Current).Diagnostics.Record("初始化提示词库", exception);
             StatusText.Text = "数据库初始化失败。";
             MessageBox.Show(this, exception.Message, "无法打开提示词库", MessageBoxButton.OK, MessageBoxImage.Error);
         }
@@ -400,6 +401,7 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
+            ((App)Application.Current).Diagnostics.Record("保存提示词", exception);
             MessageBox.Show(this, exception.Message, "保存失败", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -471,6 +473,7 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
+            ((App)Application.Current).Diagnostics.Record("复制提示词正文", exception);
             MessageBox.Show(this, exception.Message, "复制失败", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -692,6 +695,7 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
+            app.Diagnostics.Record("识别剪贴板提示词", exception);
             app.SetClipboardDecision($"识别失败：{exception.Message}");
             StatusText.Text = $"提示词识别失败：{exception.Message}";
         }
@@ -892,6 +896,7 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
+            ((App)Application.Current).Diagnostics.Record("打开快捷弹窗", exception);
             StatusText.Text = $"快捷弹窗打开失败：{exception.Message}";
             ((App)Application.Current).ShowTrayNotification("提示词口袋", "快捷弹窗打开失败，请打开管理窗口查看。");
         }
@@ -922,6 +927,7 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
+            ((App)Application.Current).Diagnostics.Record("从快捷弹窗调用提示词", exception);
             ((App)Application.Current).ShowTrayNotification("复制失败", exception.Message);
         }
     }

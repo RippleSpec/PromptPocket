@@ -1,10 +1,14 @@
-; Compile after tools/build-share.ps1. This package intentionally contains no user data.
-#define AppVersion "0.1"
+; Compile with tools/build-installer.ps1, which supplies the application version.
+#ifndef AppVersion
+  #error Build with tools/build-installer.ps1.
+#endif
 
 [Setup]
 AppId=PromptPocket.Desktop
 AppName=PromptPocket
 AppVersion={#AppVersion}
+VersionInfoVersion={#AppNumericVersion}
+VersionInfoProductTextVersion={#AppVersion}
 AppPublisher=PromptPocket
 DefaultDirName={localappdata}\Programs\PromptPocket
 DefaultGroupName=PromptPocket

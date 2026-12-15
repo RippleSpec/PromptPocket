@@ -1,8 +1,11 @@
+using System.ComponentModel;
 using System.Drawing;
+using System.IO;
 using System.Runtime.InteropServices;
 using PromptPocket.Core.Services;
 using PromptPocket.Services;
 using System.Windows.Interop;
+using System.Windows.Threading;
 using Forms = System.Windows.Forms;
 
 namespace PromptPocket;
@@ -20,6 +23,7 @@ public partial class App : System.Windows.Application
     private GlobalHotkeyService? _hotkeyService;
     private TrayMenuWindow? _trayMenuWindow;
     private AppSettingsStore _settingsStore = null!;
+    private readonly CancellationTokenSource _stopUpdateChecks = new();
 
     public bool IsExiting { get; private set; }
     public bool HotkeyRegistered { get; private set; }
@@ -29,6 +33,8 @@ public partial class App : System.Windows.Application
     public ClipboardMonitorService? ClipboardMonitor { get; private set; }
     public string? ClipboardMonitorError { get; private set; }
     public AppSettings Settings { get; private set; } = new();
+    internal AppDiagnostics Diagnostics { get; private set; } = null!;
+    internal ReleaseUpdateMonitor ReleaseUpdates { get; private set; } = null!;
     public PromptRecognitionOptions RecognitionOptions => Settings.Recognition;
     public string? RecognitionSettingsError { get; private set; }
     public string LastClipboardDecision { get; private set; } = "尚未处理复制内容。";
@@ -72,6 +78,11 @@ public partial class App : System.Windows.Application
             return;
         }
 
+        var dataDirectory = Environment.GetEnvironmentVariable("PROMPTPOCKET_DATA_DIR")
+            ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PromptPocket");
+        Diagnostics = new AppDiagnostics(dataDirectory);
+        ReleaseUpdates = new ReleaseUpdateMonitor(ReleaseUpdateChecker.Default, Diagnostics, _stopUpdateChecks.Token);
+        AppDomain.CurrentDomain.UnhandledException += LogUnhandledException;
         _settingsStore = new AppSettingsStore();
 
         try
@@ -80,7 +91,21 @@ public partial class App : System.Windows.Application
         }
         catch (Exception exception)
         {
+            Diagnostics.Record("读取设置", exception);
             RecognitionSettingsError = exception.Message;
+        }
+
+        if (!isStartupLaunch)
+        {
+            try
+            {
+                StartupRegistrationService.MigrateToCurrentBuild(dataDirectory);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or
+                                             System.Security.SecurityException or ArgumentException or InvalidOperationException)
+            {
+                Diagnostics.Record("迁移开机启动项", exception);
+            }
         }
 
         UiAppearanceService.ApplyTheme(Settings.DarkMode);
@@ -100,6 +125,7 @@ public partial class App : System.Windows.Application
         }
         catch (Exception exception)
         {
+            Diagnostics.Record("初始化剪贴板监听", exception);
             ClipboardMonitorError = exception.Message;
         }
 
@@ -107,6 +133,10 @@ public partial class App : System.Windows.Application
         _hotkeyService = new GlobalHotkeyService(windowHandle,
             () => ShowQuickPopup(captureTarget: true), Settings.Hotkey);
         HotkeyRegistered = _hotkeyService.TryRegister(out var errorCode);
+        if (!HotkeyRegistered)
+        {
+            Diagnostics.Record("注册全局快捷键", new Win32Exception(errorCode));
+        }
         HotkeyErrorCode = errorCode;
         HotkeyLabel = _hotkeyService.HotkeyLabel;
         HotkeyRegistrationMethod = _hotkeyService.RegistrationMethod;
@@ -123,13 +153,17 @@ public partial class App : System.Windows.Application
         {
             ManagerWindow.Show();
         }
+
+        _ = Dispatcher.InvokeAsync(() => ReleaseUpdates.CheckAsync(), DispatcherPriority.ApplicationIdle);
     }
 
     protected override void OnExit(System.Windows.ExitEventArgs e)
     {
+        _stopUpdateChecks.Cancel();
         ReleaseBackgroundResources();
         _appIcon?.Dispose();
         _appIcon = null;
+        AppDomain.CurrentDomain.UnhandledException -= LogUnhandledException;
         if (_singleInstanceMutex is not null)
         {
             if (_ownsSingleInstanceMutex)
@@ -140,6 +174,14 @@ public partial class App : System.Windows.Application
             _singleInstanceMutex = null;
         }
         base.OnExit(e);
+    }
+
+    private void LogUnhandledException(object sender, UnhandledExceptionEventArgs e)
+    {
+        if (e.ExceptionObject is Exception exception)
+        {
+            Diagnostics.Record(IsExiting ? "退出 PP 时发生未处理错误" : "未处理的程序错误", exception);
+        }
     }
 
     private IntPtr HandleShowManagerMessage(IntPtr hwnd, int message, IntPtr wParam,
@@ -174,6 +216,7 @@ public partial class App : System.Windows.Application
         }
 
         IsExiting = true;
+        _stopUpdateChecks.Cancel();
         // Unregister while the manager HWND still exists. WPF closes the windows during Shutdown.
         ReleaseBackgroundResources();
         Shutdown();

@@ -191,7 +191,16 @@
                     <Button x:Name="GeneralTabButton" Content="常规" Style="{StaticResource SettingsButton}"
                             Margin="0,0,8,0" Padding="15,8" Click="GeneralTab_Click" />
                     <Button x:Name="DataTabButton" Content="数据" Style="{StaticResource SettingsButton}"
-                            Margin="0" Padding="15,8" Click="DataTab_Click" />
+                            Margin="0,0,8,0" Padding="15,8" Click="DataTab_Click" />
+                    <Button x:Name="AboutTabButton" Style="{StaticResource SettingsButton}"
+                            Margin="0" Padding="15,8" Click="AboutTab_Click" AutomationProperties.Name="关于与诊断">
+                        <Grid>
+                            <TextBlock Text="关于与诊断" />
+                            <Ellipse x:Name="UpdateBadge" Width="7" Height="7" Margin="0,-4,-8,0"
+                                     Fill="{DynamicResource UpdateBadgeBrush}" Visibility="Collapsed"
+                                     HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False" />
+                        </Grid>
+                    </Button>
                 </StackPanel>
                 <Grid Grid.Row="1">
                 <Grid x:Name="RulesPanel">
@@ -291,8 +300,11 @@
                             <CheckBox x:Name="SoundCheck" Content="识别提醒音效" Foreground="{DynamicResource Brush303642}" Margin="0,0,0,11" />
                             <CheckBox x:Name="StartupCheck" Content="开机自启（当前用户）" Foreground="{DynamicResource Brush303642}"
                                       Click="StartupCheck_Click" />
-                            <TextBlock x:Name="StartupHint" Text="登录 Windows 后在托盘运行；移动程序位置后请重新开启。"
+                            <TextBlock x:Name="StartupHint" Text="登录 Windows 后在托盘运行。识别到升级后会保留已开启的自启。"
                                        Foreground="{DynamicResource Brush8490A0}" FontSize="11" TextWrapping="Wrap" Margin="22,5,0,0" />
+                            <Button x:Name="UseCurrentStartupButton" Content="改用此版本自启" Visibility="Collapsed"
+                                    HorizontalAlignment="Left" Style="{StaticResource SettingsButton}"
+                                    Margin="22,6,0,0" Click="UseCurrentStartup_Click" />
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
@@ -313,6 +325,48 @@
                         </StackPanel>
                         <TextBlock x:Name="DataResultText" TextWrapping="Wrap" FontSize="12"
                                    Foreground="{DynamicResource Brush596579}" Margin="0,18,0,0" />
+                    </StackPanel>
+                </Grid>
+                <Grid x:Name="AboutPanel" Visibility="Collapsed" Margin="0,16,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Margin="0,0,0,14">
+                        <TextBlock Text="PromptPocket" FontSize="18" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush303642}" />
+                        <TextBlock x:Name="VersionText" FontSize="12" Margin="0,4,0,10"
+                                   Foreground="{DynamicResource Brush627084}" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="CheckUpdateButton" Content="检查更新" Margin="0,0,8,0"
+                                    Style="{StaticResource SettingsButton}" Click="CheckUpdate_Click" />
+                            <Button x:Name="OpenReleaseButton" Content="查看发布页" Margin="0"
+                                    Style="{StaticResource SettingsButton}" Visibility="Collapsed" Click="OpenRelease_Click" />
+                        </StackPanel>
+                        <TextBlock x:Name="UpdateStatusText" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,15"
+                                   Foreground="{DynamicResource Brush627084}" AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock Text="最近错误" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush303642}" />
+                        <TextBlock Text="最多保留 12 条本机错误。摘要只包含版本、时间和错误信息，可先预览再复制。"
+                                   FontSize="12" TextWrapping="Wrap" Margin="0,5,0,0"
+                                   Foreground="{DynamicResource Brush627084}" />
+                    </StackPanel>
+                    <TextBox x:Name="DiagnosticsBox" Grid.Row="1" IsReadOnly="True" AcceptsReturn="True"
+                             FontSize="12" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                             AutomationProperties.Name="诊断摘要" />
+                    <StackPanel Grid.Row="2" Margin="0,12,0,0">
+                        <WrapPanel>
+                            <Button Content="复制诊断摘要" Margin="0,0,8,0" Style="{StaticResource SettingsButton}"
+                                    Click="CopyDiagnostics_Click" />
+                            <Button Content="反馈问题" Margin="0,0,10,0" Style="{StaticResource SettingsButton}"
+                                    Click="ReportIssue_Click" />
+                            <TextBlock x:Name="DiagnosticsStatusText" VerticalAlignment="Center" FontSize="12"
+                                       Foreground="{DynamicResource Brush627084}" AutomationProperties.LiveSetting="Polite" />
+                        </WrapPanel>
+                        <TextBlock Text="GitHub 上的反馈是公开的。提交前请隐去提示词、账号和截图中的私人内容。"
+                                   FontSize="11" TextWrapping="Wrap" Margin="0,7,0,0"
+                                   Foreground="{DynamicResource Brush627084}" />
                     </StackPanel>
                 </Grid>
                 </Grid>

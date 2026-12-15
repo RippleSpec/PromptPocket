@@ -1,4 +1,4 @@
-PromptPocket V0.1 安装说明
+PromptPocket 安装说明
 
 此安装包不包含任何人的提示词、数据库或设置。
 

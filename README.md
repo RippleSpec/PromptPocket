@@ -9,12 +9,12 @@
 <p align="center">一款简洁的 Windows 桌面提示词口袋。</p>
 
 <p align="center">
-  <a href="./PromptPocket-v0.1-Setup.exe?raw=1"><img src="./assets/download-button.svg" alt="下载 PromptPocket V0.1 Windows 安装包" width="340" /></a>
+  <a href="https://github.com/RippleSpec/PromptPocket/releases/download/v0.1.1/PromptPocket-v0.1.1-Setup.exe"><img src="./assets/download-button.svg" alt="下载 PromptPocket V0.1.1 Windows 安装包" width="340" /></a>
 </p>
 
-<p align="center"><a href="./PromptPocket-v0.1-Setup.exe?raw=1">直接下载安装包</a> · <a href="./PromptPocket-v0.1-Setup.exe.sha256?raw=1">SHA-256 校验文件</a> · Windows 桌面端</p>
+<p align="center"><a href="https://github.com/RippleSpec/PromptPocket/releases/download/v0.1.1/PromptPocket-v0.1.1-Setup.exe">直接下载安装包</a> · <a href="https://github.com/RippleSpec/PromptPocket/releases/download/v0.1.1/PromptPocket-v0.1.1-Windows-portable.zip">下载便携版</a> · <a href="https://github.com/RippleSpec/PromptPocket/releases/download/v0.1.1/PromptPocket-v0.1.1-Setup.exe.sha256">SHA-256 校验文件</a></p>
 
-> 插画展示的是使用流程，并非软件界面截图。PP 目前是 V0.1 试用版。
+> 插画展示的是使用流程，并非软件界面截图。PP 目前是 V0.1.1 试用版。
 
 ## 为什么做 PP？
 
@@ -42,7 +42,7 @@
 ## 安装与第一次使用
 
 1. 先安装微软官方的 [.NET 10 Windows Desktop Runtime（x64）](https://dotnet.microsoft.com/download/dotnet/10.0)。**需要 Desktop Runtime**，普通 .NET Runtime 不包含运行此 Windows 界面所需的组件。
-2. 点击上方按钮下载 [PromptPocket-v0.1-Setup.exe](./PromptPocket-v0.1-Setup.exe?raw=1)，运行安装包，再从开始菜单打开 PromptPocket。
+2. 点击上方按钮下载 [PromptPocket-v0.1.1-Setup.exe](https://github.com/RippleSpec/PromptPocket/releases/download/v0.1.1/PromptPocket-v0.1.1-Setup.exe)，运行安装包，再从开始菜单打开 PromptPocket。
 
 > 快捷键可能与其他软件冲突，PP 会显示当前成功注册的组合。不同输入框对焦点恢复和粘贴的支持也可能不同；首次使用时建议先在无隐私内容的输入框试一次。
 
@@ -50,9 +50,11 @@
 
 提示词、设置和导入备份保存在当前 Windows 用户的 `%LOCALAPPDATA%\PromptPocket`。卸载程序不会自动删除你的提示词。换电脑时，可在“设置 → 数据”导出提示词，再在新电脑导入。
 
-## 关于 V0.1
+## 关于 V0.1.1
 
 目前提供 Windows 桌面版安装包，尚无网页端、云同步或自动更新。安装包未做代码签名。欢迎反馈具体目标软件、操作步骤和实际结果。
+
+在「设置 → 关于与诊断」可以检查更新、复制诊断摘要或前往 GitHub 反馈问题。
 
 ## 从源码运行
 
