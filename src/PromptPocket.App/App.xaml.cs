@@ -1,12 +1,15 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices;
 using PromptPocket.Core.Services;
 using PromptPocket.Services;
+using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using Forms = System.Windows.Forms;
+using MessageBox = System.Windows.MessageBox;
 
 namespace PromptPocket;
 
@@ -24,6 +27,7 @@ public partial class App : System.Windows.Application
     private TrayMenuWindow? _trayMenuWindow;
     private AppSettingsStore _settingsStore = null!;
     private readonly CancellationTokenSource _stopUpdateChecks = new();
+    private ProcessStartInfo? _restartCommand;
 
     public bool IsExiting { get; private set; }
     public bool HotkeyRegistered { get; private set; }
@@ -174,6 +178,22 @@ public partial class App : System.Windows.Application
             _singleInstanceMutex = null;
         }
         base.OnExit(e);
+
+        if (_restartCommand is { } command)
+        {
+            try
+            {
+                // The previous instance no longer owns the hotkey or single-instance mutex.
+                using var process = Process.Start(command)
+                    ?? throw new InvalidOperationException("无法启动 PP 进程。");
+            }
+            catch (Exception exception) when (exception is Win32Exception or InvalidOperationException)
+            {
+                Diagnostics.Record("重启 PP", exception);
+                MessageBox.Show("未能重新打开 PP，请从原来的位置手动启动。",
+                    "重启 PP 失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
     }
 
     private void LogUnhandledException(object sender, UnhandledExceptionEventArgs e)
@@ -201,6 +221,48 @@ public partial class App : System.Windows.Application
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
+
+    public void RestartApplication()
+    {
+        if (IsExiting) return;
+
+        var owner = Windows.OfType<Window>().FirstOrDefault(window => window.IsActive);
+        if (ManagerWindow?.IsSavingOrTransferring == true)
+        {
+            ShowRestartMessage(owner, "请等当前操作完成后再重启 PP。", MessageBoxButton.OK);
+            return;
+        }
+
+        if (ManagerWindow?.HasUnsavedChanges == true &&
+            ShowRestartMessage(owner, "未保存的编辑会丢失。确定要重启 PP 吗？", MessageBoxButton.OKCancel)
+                != MessageBoxResult.OK)
+        {
+            return;
+        }
+
+        if (Environment.ProcessPath is not { } path || !File.Exists(path))
+        {
+            ShowRestartMessage(owner, "找不到当前程序，请从原来的位置手动启动 PP。", MessageBoxButton.OK);
+            return;
+        }
+
+        var command = new ProcessStartInfo(path);
+        if (string.Equals(Path.GetFileName(path), "dotnet.exe", StringComparison.OrdinalIgnoreCase))
+        {
+            command.ArgumentList.Add(typeof(App).Assembly.Location);
+        }
+
+        _restartCommand = command;
+        ExitApplication();
+    }
+
+    private static MessageBoxResult ShowRestartMessage(Window? owner, string text, MessageBoxButton buttons)
+    {
+        var defaultResult = buttons == MessageBoxButton.OKCancel ? MessageBoxResult.Cancel : MessageBoxResult.OK;
+        return owner is null
+            ? MessageBox.Show(text, "重启 PP", buttons, MessageBoxImage.Information, defaultResult)
+            : MessageBox.Show(owner, text, "重启 PP", buttons, MessageBoxImage.Information, defaultResult);
+    }
 
     public void ExitApplication()
     {

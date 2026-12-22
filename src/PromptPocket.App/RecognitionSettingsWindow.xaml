@@ -341,8 +341,10 @@
                         <StackPanel Orientation="Horizontal">
                             <Button x:Name="CheckUpdateButton" Content="检查更新" Margin="0,0,8,0"
                                     Style="{StaticResource SettingsButton}" Click="CheckUpdate_Click" />
-                            <Button x:Name="OpenReleaseButton" Content="查看发布页" Margin="0"
+                            <Button x:Name="OpenReleaseButton" Content="查看发布页" Margin="0,0,8,0"
                                     Style="{StaticResource SettingsButton}" Visibility="Collapsed" Click="OpenRelease_Click" />
+                            <Button x:Name="RestartButton" Content="重启 PP" Margin="0"
+                                    Style="{StaticResource SettingsButton}" Click="Restart_Click" />
                         </StackPanel>
                         <TextBlock x:Name="UpdateStatusText" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,15"
                                    Foreground="{DynamicResource Brush627084}" AutomationProperties.LiveSetting="Polite" />

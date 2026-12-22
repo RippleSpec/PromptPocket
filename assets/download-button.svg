@@ -9,5 +9,5 @@
   <circle cx="39" cy="35" r="19" fill="#61d9a0"/>
   <path d="M39 25v17m-7-7 7 7 7-7M31 47h16" fill="none" stroke="#173c31" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="72" y="32" fill="#ffffff" font-family="Microsoft YaHei, Noto Sans SC, sans-serif" font-size="18" font-weight="700">下载 Windows 安装包</text>
-  <text x="72" y="52" fill="#c8d6e4" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12">PromptPocket V0.1.1 · 约 2.2 MB</text>
+  <text x="72" y="52" fill="#c8d6e4" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12">PromptPocket V0.1.2 · 约 2.2 MB</text>
 </svg>

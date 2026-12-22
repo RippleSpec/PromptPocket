@@ -13,12 +13,16 @@ public partial class RecognitionSettingsWindow : Window
 {
     private readonly PromptCandidateClassifier _classifier = new();
     private readonly AppSettings _initial;
+    private readonly AppSettings _settingsAtOpen;
     private readonly App _app;
     private readonly Func<Window, Task<string>> _import;
     private readonly Func<Window, Task<string>> _export;
     private bool _ready;
     private bool _busy;
     private bool _startupChanged;
+
+    internal bool HasUnsavedChanges => _startupChanged || CurrentSettings != _settingsAtOpen;
+    internal bool IsTransferringData => _busy;
 
     public RecognitionSettingsWindow(AppSettings current, string? loadError,
         Func<Window, Task<string>> import, Func<Window, Task<string>> export)
@@ -68,6 +72,7 @@ public partial class RecognitionSettingsWindow : Window
             ErrorText.Text = $"原设置读取失败，已使用默认值：{loadError}";
         }
 
+        _settingsAtOpen = CurrentSettings;
         _ready = true;
         SelectTab(0);
         RecentDecisionText.Text = _app.LastClipboardDecision;
@@ -112,6 +117,8 @@ public partial class RecognitionSettingsWindow : Window
 
     private async void CheckUpdate_Click(object sender, RoutedEventArgs e) =>
         await _app.ReleaseUpdates.CheckAsync(userRequested: true);
+
+    private void Restart_Click(object sender, RoutedEventArgs e) => _app.RestartApplication();
 
     private void RenderUpdateStatus()
     {

@@ -32,6 +32,7 @@ public partial class MainWindow : Window
     private PromptEntry? _currentPrompt;
     private PromptFilter _activeFilter = PromptFilter.All;
     private bool _isEditing;
+    private bool _isSaving;
     private bool _isLoading;
     private bool _isInitialized;
     private string _lastSuggestedTitle = string.Empty;
@@ -41,6 +42,11 @@ public partial class MainWindow : Window
     private bool _tagsManuallyEdited;
     private int _candidateGeneration;
     private DateTimeOffset _lastReminderUtc = DateTimeOffset.MinValue;
+
+    internal bool HasUnsavedChanges => _isEditing || _saveCandidateWindow is { IsVisible: true } ||
+                                        _settingsWindow?.HasUnsavedChanges == true;
+    internal bool IsSavingOrTransferring => _isSaving || _saveCandidateWindow?.IsSaving == true ||
+                                            _settingsWindow?.IsTransferringData == true;
 
     public MainWindow()
     {
@@ -364,7 +370,7 @@ public partial class MainWindow : Window
 
     private async void SaveButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_library is null)
+        if (_library is null || _isSaving)
         {
             return;
         }
@@ -388,6 +394,7 @@ public partial class MainWindow : Window
             : TagsBox.Text;
         prompt.Body = BodyBox.Text;
 
+        _isSaving = true;
         try
         {
             await _library.SaveAsync(prompt);
@@ -403,6 +410,10 @@ public partial class MainWindow : Window
         {
             ((App)Application.Current).Diagnostics.Record("保存提示词", exception);
             MessageBox.Show(this, exception.Message, "保存失败", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            _isSaving = false;
         }
     }
 

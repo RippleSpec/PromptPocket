@@ -27,6 +27,7 @@ public partial class TrayMenuWindow : Window
         }
 
         SourceInitialized += (_, _) => PositionNearCursor();
+        Loaded += (_, _) => PositionNearCursor();
     }
 
     protected override void OnClosing(CancelEventArgs e)
@@ -90,6 +91,12 @@ public partial class TrayMenuWindow : Window
     {
         Close();
         _app.ExitApplication();
+    }
+
+    private void Restart_Click(object sender, RoutedEventArgs e)
+    {
+        Close();
+        _app.RestartApplication();
     }
 
     [StructLayout(LayoutKind.Sequential)]

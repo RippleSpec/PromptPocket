@@ -14,6 +14,8 @@ public partial class SaveCandidateWindow : Window
     private bool _titleManuallyEdited;
     private bool _tagsManuallyEdited;
 
+    internal bool IsSaving => _isSaving;
+
     public SaveCandidateWindow(string body, Func<string, string, string, Task> save)
     {
         InitializeComponent();
